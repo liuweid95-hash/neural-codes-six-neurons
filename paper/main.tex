@@ -1,0 +1,428 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\Lk}{\operatorname{Lk}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\cl}{\operatorname{cl}}
+
+\title[Locally Good Non-Convex Neural Codes on Six Neurons]{Non-Monotonicity of Closed Convexity and Locally Good Non-Convex Neural Codes on Six Neurons}
+
+\author{Weida Liu}
+\address{Independent Researcher}
+\email{liuweid95@gmail.com}
+
+\subjclass[2020]{52A37, 05E45, 92C20, 68V20}
+\keywords{Neural codes, convex realizations, closed convexity, non-monotonicity, locally good codes, simplicial complexes, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Gambacini, Jeffs, Macdonald, and Shiu (2022) proved that closed convexity of neural codes is not monotone under adding non-maximal codewords, and exhibited an $8$-neuron, $21$-codeword locally good neural code that is neither open convex nor closed convex. They conjectured (Conjecture~3.13) that every locally good neural code on at most $7$ neurons is either open convex or closed convex, and asked (Remark~3.4) whether non-monotonicity of closed convexity can occur on fewer than $8$ neurons.
+
+We resolve both questions on $n = 6$ neurons via a single minimal pair $\C_{6,\mathrm{dup}} \subsetneq \C_6'$ of $12$ and $13$ codewords with identical simplicial complex $\Delta(\C_{6,\mathrm{dup}}) = \Delta(\C_6')$:
+\[
+\C_{6,\mathrm{dup}} = \{\mathbf{23456},\ \mathbf{1236},\ \mathbf{134},\ \mathbf{145},\ 13,\ 14,\ 236,\ 34,\ 45,\ 3,\ 4,\ \emptyset\}, \qquad
+\C_6' = \C_{6,\mathrm{dup}} \cup \{56\}.
+\]
+Specifically, we prove that: (i)~$\C_{6,\mathrm{dup}}$ admits an explicit compact (hence closed) convex realization in $\R^2$; (ii)~$\C_6'$ is locally good, with all $31$ missing nonempty faces in $\Delta(\C_6') \setminus \C_6'$ having elementary collapsible (hence contractible) links; and (iii)~$\C_6'$ admits neither an open convex nor a closed convex realization in $\R^d$ for any $d \ge 1$. This disproves Conjecture~3.13 and lowers the known upper bound for both phenomena from $8$ to $6$ neurons, leaving $n = 5$ as the sole remaining boundary case. All combinatorial and geometric arguments are completely formalized and machine-verified in Lean~4 (\texttt{0 sorry}, depending only on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A \emph{neural code} on $n$ neurons is a collection $\C \subseteq 2^{[n]}$ of subsets (called \emph{codewords}) of $[n] = \{1,\dots,n\}$, modeling the co-firing patterns of receptive fields such as hippocampal place cells~\cite{Curto2017}. A code $\C$ is \emph{open convex} (respectively, \emph{closed convex}, \emph{compact convex}) if there exist $d \ge 1$ and open (respectively, closed, compact) convex sets $U_1,\dots,U_n \subseteq \R^d$ whose intersection pattern realizes $\C$.
+
+A fundamental question in the theory of convex neural codes is to characterize when a code is open or closed convex in purely combinatorial or topological terms~\cite{Curto2017,Lienkaemper2017,Cruz2019,Chan2023,Jeffs2024,Matusevich2023}. Every open or closed convex code must be \emph{locally good} (free of local obstructions): for every nonempty missing face $\sigma \in \Delta(\C) \setminus \C$ of its simplicial complex $\Delta(\C)$, the link $\Lk_\sigma(\Delta(\C))$ must be contractible~\cite{Curto2017,Cruz2019}. While local goodness is sufficient for open convexity on $n \le 4$ neurons~\cite{Curto2017}, Lienkaemper, Shiu, and Woodstock~\cite{Lienkaemper2017} exhibited a $5$-neuron locally good code $\C_4$ that is not open convex (yet is closed convex), and Goldrup and Phillipson~\cite{Goldrup2020} classified $5$-neuron codes, exhibiting locally good codes that are open convex but not closed convex.
+
+Building on these results, Gambacini, Jeffs, Macdonald, and Shiu~\cite{Gambacini2022} established two landmark phenomena at $n = 8$ neurons:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Non-monotonicity of closed convexity} (\cite[Theorem~3.2]{Gambacini2022}): unlike open convexity, closed convexity is not preserved when adding non-maximal codewords inside $\Delta(\C)$ (their example uses $n = 8$ neurons).
+  \item \emph{Locally good codes that are neither open nor closed convex} (\cite[Theorem~3.11]{Gambacini2022}): there exists an $8$-neuron, $21$-codeword locally good code that is neither open convex nor closed convex.
+\end{enumerate}
+They posed the following conjecture and open question:
+
+\begin{conjecture}[{\cite[Conjecture~3.13]{Gambacini2022}}]\label{conj:313}
+Every locally good neural code on at most $7$ neurons is open convex or closed convex.
+\end{conjecture}
+
+Moreover, in \cite[Remark~3.4]{Gambacini2022}, they asked whether non-monotonicity of closed convexity can be witnessed on fewer than $8$ neurons.
+
+In this note, we settle both Conjecture~\ref{conj:313} and the neuron-count question of \cite[Remark~3.4]{Gambacini2022} simultaneously at $n = 6$ neurons. Throughout, we denote codewords by concatenating their elements (e.g., $23456$ for $\{2,3,4,5,6\}$) and highlight maximal codewords in bold.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Consider the pair of $6$-neuron neural codes
+\begin{align*}
+  \C_{6,\mathrm{dup}} &= \{\mathbf{23456},\ \mathbf{1236},\ \mathbf{134},\ \mathbf{145},\ 13,\ 14,\ 236,\ 34,\ 45,\ 3,\ 4,\ \emptyset\}, \\
+  \C_6' &= \C_{6,\mathrm{dup}} \cup \{56\}.
+\end{align*}
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\C_{6,\mathrm{dup}} \subsetneq \C_6'$ and $\Delta(\C_{6,\mathrm{dup}}) = \Delta(\C_6')$;
+  \item $\C_{6,\mathrm{dup}}$ admits a compact (hence closed) convex realization in $\R^2$;
+  \item $\C_6'$ is locally good: all $31$ missing nonempty faces $\sigma \in \Delta(\C_6') \setminus \C_6'$ have elementary collapsible (hence contractible) links;
+  \item $\C_6'$ is neither open convex nor closed convex in $\R^d$ for any $d \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+Conjecture~\ref{conj:313} \textup{(\cite[Conjecture~3.13]{Gambacini2022})} is false for $n = 6$ (and hence for $n = 7$). Furthermore, non-monotonicity of closed convexity already occurs on $6$ neurons, lowering the upper bound of \cite[Theorem~3.2 and Remark~3.4]{Gambacini2022} from $8$ to $6$.
+\end{corollary}
+
+The proof of Theorem~\ref{thm:main} is remarkably short and completely self-contained. The code $\C_{6,\mathrm{dup}}$ is obtained from the $5$-neuron non-open-convex code $\C_4$ of~\cite{Lienkaemper2017} by duplicating neuron~$2$ as neuron~$6$. Adding the single non-maximal codeword $56 \subset 23456$ leaves the simplicial complex unchanged and preserves local goodness, while forcing a non-degenerate $2$-dimensional triangle inside the pullback of $V_{23456}$ under an affine map $\Phi : \R^2 \to \R^d$. Shifting a line segment slightly into the interior of this triangle then triggers the exact same open-convex triple-line obstruction (Lemma~\ref{lem:triple-line}, cf.~\cite[Lemma~3.2]{Lienkaemper2017}) that precludes open convexity.
+
+\begin{remark}
+We also independently obtained a $7$-neuron, $14$-codeword counterexample to Conjecture~\ref{conj:313} via fiber-product alignment of $\C_4$~\cite{Lienkaemper2017} and $\C_6$~\cite{Goldrup2020}, namely
+$\C_7 = \{\mathbf{23456}, \mathbf{1237}, \mathbf{1247}, \mathbf{1456}, \mathbf{1457}, 127, 145, 147, 456, 23, 24, 2, 4, \emptyset\}$.
+Because Theorem~\ref{thm:main} strictly strengthens this result to $n = 6$ while simultaneously establishing non-monotonicity of closed convexity, we focus on $\C_6'$ here; both proofs are formally verified in Lean~4 (Section~\ref{sec:lean}).
+\end{remark}
+
+\section{Preliminaries}
+
+We follow the definitions and conventions of~\cite[Definitions~2.1--2.15 and Remark~2.5]{Gambacini2022}.
+
+\begin{definition}[Neural codes and convex realizations]
+A \emph{neural code} on $n$ neurons is a set $\C \subseteq 2^{[n]}$ containing the empty codeword $\emptyset$. Given a family $\mathcal{U} = (U_1,\dots,U_n)$ of subsets of $\R^d$ (fixing the stimulus space $X = \R^d$ per~\cite[Remark~2.5]{Gambacini2022}), the \emph{codeword} at $x \in \R^d$ is
+\[
+  \mathrm{cw}_{\mathcal{U}}(x) := \{i \in [n] \mid x \in U_i\},
+\]
+and the code realized by $\mathcal{U}$ is $\C(\mathcal{U}) := \{\mathrm{cw}_{\mathcal{U}}(x) \mid x \in \R^d\}$. We say that $\C$ is \emph{open convex} (resp.~\emph{closed convex}, \emph{compact convex}) if there exist $d \ge 1$ and open (resp.~closed, compact) convex sets $U_1,\dots,U_n \subseteq \R^d$ such that $\C(\mathcal{U}) = \C$. Clearly, compact convex implies closed convex.
+\end{definition}
+
+\begin{definition}[Simplicial complex, links, and local goodness]
+The \emph{simplicial complex} of $\C$ is $\Delta(\C) := \{\tau \subseteq [n] \mid \exists \sigma \in \C,\ \tau \subseteq \sigma\}$. For a face $\sigma \in \Delta(\C)$, its \emph{link} is the abstract simplicial complex of nonempty faces
+\[
+  \Lk_\sigma(\Delta(\C)) := \{\tau \in \Delta(\C) \mid \tau \neq \emptyset,\ \tau \cap \sigma = \emptyset,\ \tau \cup \sigma \in \Delta(\C)\}.
+\]
+A code $\C$ is \emph{locally good} if for every nonempty missing face $\sigma \in \Delta(\C) \setminus \C$, the geometric realization of $\Lk_\sigma(\Delta(\C))$ is contractible.
+\end{definition}
+
+To verify local goodness cleanly and without topological ambiguity, we use the strictly stronger combinatorial notion of elementary collapsibility.
+
+\begin{definition}[Elementary collapse and collapsibility]
+Let $K$ be a finite nonempty abstract simplicial complex (viewed as a collection of nonempty simplices). A pair $(\tau,\sigma)$ of simplices in $K$ is a \emph{free pair} if $\tau \subsetneq \sigma$, $|\sigma| = |\tau| + 1$, and $\sigma$ is the unique simplex of $K$ properly containing $\tau$ (equivalently, $|\{\rho \in K \mid \tau \subseteq \rho\}| = 2$). Replacing $K$ by $K \setminus \{\tau,\sigma\}$ is an \emph{elementary collapse}. We call $K$ \emph{collapsible} if it can be reduced to a single vertex $\{\{v\}\}$ by a finite sequence of elementary collapses.
+\end{definition}
+
+By Whitehead's classic result~\cite{Whitehead1939}, each elementary collapse induces a strong deformation retraction on geometric realizations; hence every collapsible finite simplicial complex is contractible.
+
+\section{The Six-Neuron Pair, Compact Convexity, and Local Goodness}
+
+Let $\C_{6,\mathrm{dup}}$ and $\C_6' = \C_{6,\mathrm{dup}} \cup \{56\}$ be the $6$-neuron codes of Theorem~\ref{thm:main}. Since $56 \notin \C_{6,\mathrm{dup}}$ and $56 \subset 23456 \in \C_{6,\mathrm{dup}}$, part~(i) of Theorem~\ref{thm:main} ($\C_{6,\mathrm{dup}} \subsetneq \C_6'$ and $\Delta(\C_{6,\mathrm{dup}}) = \Delta(\C_6')$) is immediate.
+
+\begin{proposition}[Compact convex realization of $\C_{6,\mathrm{dup}}$]\label{prop:compact}
+The code $\C_{6,\mathrm{dup}}$ is compact convex (and hence closed convex) in $\R^2$.
+\end{proposition}
+
+\begin{proof}
+Let $B := [-5,5] \times [0,3] \subset \R^2$, which is compact and convex. Define six bounded closed convex polygons $U_1,\dots,U_6 \subseteq B$ by intersecting $B$ with at most two closed half-planes:
+\begin{align*}
+  U_1 &= \{(x,y) \in B \mid 1 \le y \le 2\}, &
+  U_2 = U_6 &= \{(x,y) \in B \mid x \le -2y\}, \\
+  U_3 &= \{(x,y) \in B \mid x \le y\}, &
+  U_4 &= \{(x,y) \in B \mid -y \le x\}, \\
+  U_5 &= \{(x,y) \in B \mid 2y \le x\}.
+\end{align*}
+Each $U_i$ is a closed subset of the compact box $B$ and an intersection of closed half-spaces, hence compact and convex. For any $(x,y) \notin B$, we have $\mathrm{cw}_{\mathcal{U}}(x,y) = \emptyset$. For $(x,y) \in B$:
+\begin{itemize}[leftmargin=1.8em]
+  \item When $y = 0$, the sign of $x$ yields $1236 \cap \{2,3,6\} = 236$ for $x < 0$, $23456$ at $(0,0)$, and $45$ for $x > 0$.
+  \item When $y \in [1,2]$ (so $(x,y) \in U_1$), partitioning $x$ at $-2y < -y < y < 2y$ yields the five codewords $1236, 13, 134, 14, 145$. Since $2y \le 4 < 5$, all five regions intersect $B$.
+  \item When $y \in (0,1) \cup (2,3]$ (so $(x,y) \notin U_1$), the same partition yields $236, 3, 34, 4, 45$; at $y = \tfrac{1}{2}$, $2y = 1 < 5$, so all five regions occur.
+\end{itemize}
+Explicit witness points for all $12$ codewords are: $(0,0)$ for $23456$; $(-3,\tfrac{3}{2}), (0,\tfrac{3}{2}), (3,\tfrac{3}{2}), (-2,\tfrac{3}{2}), (2,\tfrac{3}{2})$ for $1236, 134, 145, 13, 14$; $(-1,0), (0,\tfrac{1}{2}), (1,0), (-\tfrac{3}{4},\tfrac{1}{2}), (\tfrac{3}{4},\tfrac{1}{2})$ for $236, 34, 45, 3, 4$; and $(0,-1)$ for $\emptyset$. No other codewords arise, so $\C(\mathcal{U}) = \C_{6,\mathrm{dup}}$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.82]
+  % Left panel: compact convex realization of C_{6,dup}
+  \begin{scope}[xshift=0cm]
+    % Box B = [-5,5]x[0,3], scaled x*0.55, y*1.15
+    \fill[gray!8] (-2.75,0) rectangle (2.75,3.45);
+    % U1 band y in [1,2] -> y_s in [1.15, 2.30]
+    \fill[blue!10] (-2.75,1.15) rectangle (2.75,2.30);
+    % U2=U6 wedge x <= -2y: from (0,0) to (-5,2.5) -> (-2.75, 2.875)
+    \fill[red!18,opacity=0.65] (0,0) -- (-2.75,0) -- (-2.75,2.875) -- cycle;
+    % U5 wedge x >= 2y: from (0,0) to (5,2.5) -> (2.75, 2.875)
+    \fill[green!20!black,opacity=0.16] (0,0) -- (2.75,0) -- (2.75,2.875) -- cycle;
+    % Central overlap U3 cap U4: -y <= x <= y
+    \fill[orange!20,opacity=0.5] (0,0) -- (-1.65,3.45) -- (1.65,3.45) -- cycle;
+    % Boundary of box
+    \draw[thick] (-2.75,0) rectangle (2.75,3.45);
+    % Lines
+    \draw[blue!70!black,thick] (-2.75,1.15) -- (2.75,1.15) node[right,font=\scriptsize] {$y=1$};
+    \draw[blue!70!black,thick] (-2.75,2.30) -- (2.75,2.30) node[right,font=\scriptsize] {$y=2$};
+    \draw[red!70!black,thick] (0,0) -- (-2.75,2.875);
+    \draw[green!50!black,thick] (0,0) -- (2.75,2.875);
+    \draw[orange!80!black,dashed,thick] (0,0) -- (-1.65,3.45);
+    \draw[orange!80!black,dashed,thick] (0,0) -- (1.65,3.45);
+    % Origin
+    \fill[black] (0,0) circle (2.2pt);
+    \node[below,font=\scriptsize] at (0,-0.08) {$\mathbf{23456}$ $(0,0)$};
+    % Codeword labels inside band
+    \node[font=\scriptsize] at (-2.15,1.72) {$\mathbf{1236}$};
+    \node[font=\scriptsize] at (-1.15,1.72) {$13$};
+    \node[font=\scriptsize] at (0,1.72) {$\mathbf{134}$};
+    \node[font=\scriptsize] at (1.15,1.72) {$14$};
+    \node[font=\scriptsize] at (2.15,1.72) {$\mathbf{145}$};
+    % Below band
+    \node[font=\scriptsize] at (-1.9,0.55) {$236$};
+    \node[font=\scriptsize] at (-0.65,0.68) {$3$};
+    \node[font=\scriptsize] at (0,0.55) {$34$};
+    \node[font=\scriptsize] at (0.65,0.68) {$4$};
+    \node[font=\scriptsize] at (1.9,0.55) {$45$};
+    \node[font=\scriptsize] at (0,-0.72) {$\emptyset$ (outside $B$)};
+    \node[font=\small] at (0,-1.35) {(a) Compact convex realization of $\C_{6,\mathrm{dup}}$ in $B=[-5,5]\times[0,3]$};
+  \end{scope}
+
+  % Right panel: 2D affine pullback triangle in R^2
+  \begin{scope}[xshift=7.8cm,yshift=0.15cm,scale=3.2]
+    \coordinate (P2) at (0,0);
+    \coordinate (P1) at (1,0);
+    \coordinate (P3) at (0,1);
+    % a = 0.55, b = 0.55 -> o = (0.3548, 0.3548)
+    \coordinate (Q1) at (0,0.55);
+    \coordinate (Q2) at (0.55,0);
+    \coordinate (O)  at (0.3548,0.3548);
+    \coordinate (PC) at (0.3016,0.3016);
+    \coordinate (M0) at (0.5,0.5);
+    % Shifted segment lambda = 0.22
+    \coordinate (P1p) at (0.846,0.066);
+    \coordinate (P3p) at (0.066,0.846);
+    \coordinate (P2p) at (0.456,0.456);
+
+    % Triangle conv{Q1, Q2, O} subset K
+    \fill[blue!22] (Q1) -- (Q2) -- (O) -- cycle;
+    \draw[blue!70!black,thick] (Q1) -- (Q2) -- (O) -- cycle;
+    % Outer triangle
+    \draw[thick] (P2) -- (P1) -- (P3) -- cycle;
+    % Construction lines Q1-P1 and Q2-P3 meeting at O
+    \draw[gray,dashed] (Q1) -- (P1);
+    \draw[gray,dashed] (Q2) -- (P3);
+    % Shifted segment L'
+    \draw[red!75!black,thick] (P1p) -- (P3p);
+    % Points
+    \fill (P2) circle (0.7pt) node[below left,font=\scriptsize] {$(0,0)\mapsto p_2$};
+    \fill (P1) circle (0.7pt) node[below right,font=\scriptsize] {$(1,0)\mapsto p_1$};
+    \fill (P3) circle (0.7pt) node[above left,font=\scriptsize] {$(0,1)\mapsto p_3$};
+    \fill[blue!70!black] (Q1) circle (0.7pt) node[left,font=\scriptsize] {$(0,a)$};
+    \fill[blue!70!black] (Q2) circle (0.7pt) node[below,font=\scriptsize] {$(b,0)$};
+    \fill[blue!70!black] (O) circle (0.7pt) node[right,font=\scriptsize] {$o$};
+    \fill[blue!80!black] (PC) circle (0.8pt) node[below left,font=\scriptsize] {$p_c$};
+    \fill (M0) circle (0.7pt) node[above right,font=\scriptsize] {$m_0$};
+    \fill[red!75!black] (P1p) circle (0.7pt) node[right,font=\scriptsize] {$p_1'$};
+    \fill[red!75!black] (P2p) circle (0.7pt) node[below left,font=\scriptsize] {$p_2'$};
+    \fill[red!75!black] (P3p) circle (0.7pt) node[above right,font=\scriptsize] {$p_3'$};
+    \node[font=\small] at (0.5,-0.46) {(b) Pullback triangle $\conv\{(0,a),(b,0),o\} \subseteq \widetilde{K}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric constructions for Theorem~\ref{thm:main}. Left: compact convex realization of $\C_{6,\mathrm{dup}}$ in $\R^2$. Right: the $2$-dimensional affine pullback $\Phi : \R^2 \to \R^d$ forcing $\intr(\widetilde{K}) \neq \emptyset$ and the shifted segment $p_1'p_2'p_3'$ contradicting Lemma~\ref{lem:triple-line}.}
+\label{fig:geometry}
+\end{figure}
+
+\begin{proposition}[Local goodness of $\C_6'$]\label{prop:locally-good}
+Every missing nonempty face $\sigma \in \Delta(\C_6') \setminus \C_6'$ has an elementary collapsible link $\Lk_\sigma(\Delta(\C_6'))$. Consequently, $\C_6'$ is locally good.
+\end{proposition}
+
+\begin{proof}
+The simplicial complex $\Delta(\C_6')$ contains $44$ faces (including $\emptyset$), of which $13$ lie in $\C_6'$, leaving $31$ missing nonempty faces in $\Delta(\C_6') \setminus \C_6'$. Among these $31$ faces, $24$ are contained in a unique maximal codeword of $\C_6'$, so their links are single simplices (cones), which are trivially collapsible. The remaining $7$ faces have multi-facet links; Table~\ref{tab:collapse} records an explicit sequence of free-pair elementary collapses reducing each of these $7$ links to a single vertex. By~\cite{Whitehead1939}, all $31$ links are contractible.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Explicit elementary collapse sequences for all $7$ multi-facet links in $\Delta(\C_6') \setminus \C_6'$ (1-indexed). The remaining $24$ missing nonempty faces have single-simplex links.}
+\label{tab:collapse}
+\small
+\begin{tabular}{@{}cllc@{}}
+\toprule
+$\sigma$ & Facets of $\Lk_\sigma(\Delta(\C_6'))$ & Free-pair collapse sequence $(\tau,\sigma')$ & Vertex \\
+\midrule
+$1$  & $236,\; 34,\; 45$ & $(36,236),(6,26),(2,23),(3,34),(5,45)$ & $4$ \\
+$2$  & $136,\; 3456$     & $(456,3456),(16,136),(45,345),(46,346),(56,356),(1,13),(4,34),(5,35),(6,36)$ & $3$ \\
+$5$  & $14,\; 2346$      & $(346,2346),(34,234),(36,236),(46,246),(1,14),(3,23),(4,24),(6,26)$ & $2$ \\
+$6$  & $123,\; 2345$     & $(345,2345),(13,123),(34,234),(35,235),(45,245),(1,12),(3,23),(4,24),(5,25)$ & $2$ \\
+$23$ & $16,\; 456$       & $(56,456),(1,16),(5,45),(6,46)$ & $4$ \\
+$26$ & $13,\; 345$       & $(45,345),(1,13),(4,34),(5,35)$ & $3$ \\
+$36$ & $12,\; 245$       & $(45,245),(1,12),(4,24),(5,25)$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Non-Convexity of $\C_6'$ (Open and Closed)}
+
+Both the non-open-convexity and non-closed-convexity of $\C_6'$ derive from a single abstract open-convexity obstruction (a self-contained formulation of~\cite[Lemma~3.2]{Lienkaemper2017} that requires no ambient line-disjointness hypothesis).
+
+\begin{lemma}[Open-segment lemma]\label{lem:open-seg}
+Let $E$ be a normed real vector space and $W \subseteq E$ an open convex set. If $q \in \cl(W)$ and $p \in W$, then $(1-a)q + ap \in W$ for every $a \in (0,1)$.
+\end{lemma}
+
+\begin{proof}
+Choose $\varepsilon > 0$ such that $B(p,\varepsilon) \subseteq W$. Since $q \in \cl(W)$, pick $w \in W$ with $\|q-w\| < \frac{a\varepsilon}{1-a}$. Setting $p' := p + \frac{1-a}{a}(q-w)$, we have $\|p'-p\| < \varepsilon$, hence $p' \in W$. By convexity of $W$, $(1-a)q + ap = (1-a)w + ap' \in W$.
+\end{proof}
+
+\begin{lemma}[Abstract triple-line obstruction]\label{lem:triple-line}
+Let $E$ be a normed real vector space and let $W_1, W_2, W_3, W_{123} \subseteq E$ be open convex sets such that $W_{123} \subseteq W_1 \cap W_2 \cap W_3$, $W_1 \cap W_2 \subseteq W_{123}$, and $W_3 \cap W_2 \subseteq W_{123}$. Suppose there exist $p_1 \in W_1$, $p_3 \in W_3$, $p_c \in W_{123}$, and $t_0 \in (0,1)$ such that $p_2 := (1-t_0)p_1 + t_0 p_3 \in W_2$. Then $p_2 \in W_{123}$.
+\end{lemma}
+
+\begin{proof}
+Assume for contradiction that $p_2 \notin W_{123}$. Define $\gamma(s) := (1-s)p_2 + s p_c$ for $s \in [0,1]$; by convexity of $W_2$, $\gamma([0,1]) \subseteq W_2$. The set $S := \{s \in [0,1] \mid \gamma(s) \notin W_{123}\}$ is closed (as $W_{123}$ is open) and contains $0$, so $s^* := \sup S \in S$. Since $\gamma(1) = p_c \in W_{123}$, we have $s^* \in [0,1)$, $q := \gamma(s^*) \in W_2 \setminus W_{123}$, and $\gamma(s) \in W_{123}$ for all $s \in (s^*,1]$.
+
+Because $W_2$ is open at $q$, choose $\delta > 0$ small enough that
+\[
+  \delta < \min\!\left(\frac{(1-s^*)\min(t_0,1-t_0)}{2},\; \frac{\min(t_0,1-t_0)}{2}\right)
+\]
+and both $l := q - \delta(p_3 - p_1)$ and $r := q + \delta(p_3 - p_1)$ lie in $W_2$. We claim $l \in W_1$ and $r \in W_3$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case $s^* = 0$.} Then $q = p_2 = (1-t_0)p_1 + t_0 p_3$. Since $\gamma(s) \in W_{123} \subseteq W_1 \cap W_3$ for all $s \in (0,1]$, we have $q \in \cl(W_1) \cap \cl(W_3)$. Direct algebra gives
+  \[
+    l = \left(1 - \frac{\delta}{t_0}\right) q + \frac{\delta}{t_0} p_1, \qquad
+    r = \left(1 - \frac{\delta}{1-t_0}\right) q + \frac{\delta}{1-t_0} p_3,
+  \]
+  with $\frac{\delta}{t_0}, \frac{\delta}{1-t_0} \in (0,1)$, so Lemma~\ref{lem:open-seg} yields $l \in W_1$ and $r \in W_3$.
+  \item \emph{Case $s^* > 0$.} Set $\alpha := \delta/t_0 < 1-s^*$ and $\beta := \delta/(1-t_0) < 1-s^*$. Then $s_1 := s^*/(1-\alpha)$ and $s_2 := s^*/(1-\beta)$ both lie in $(s^*,1]$, so $\gamma(s_1) \in W_1$ and $\gamma(s_2) \in W_3$. Direct calculation confirms
+  \[
+    l = (1-\alpha)\gamma(s_1) + \alpha p_1 \in W_1, \qquad
+    r = (1-\beta)\gamma(s_2) + \beta p_3 \in W_3.
+  \]
+\end{itemize}
+In both cases, $l \in W_1 \cap W_2 \subseteq W_{123}$ and $r \in W_3 \cap W_2 \subseteq W_{123}$. By convexity of $W_{123}$, $q = \frac{1}{2}l + \frac{1}{2}r \in W_{123}$, contradicting $q \notin W_{123}$.
+\end{proof}
+
+\begin{theorem}[$\C_6'$ is not open convex]\label{thm:not-open}
+The code $\C_6'$ admits no open convex realization in $\R^d$ for any $d \ge 1$.
+\end{theorem}
+
+\begin{proof}
+Suppose $U_1,\dots,U_6 \subseteq \R^d$ is an open convex realization of $\C_6'$. Set $W_1 := U_2 \cap U_3$, $W_2 := U_3 \cap U_4$, $W_3 := U_4 \cap U_5$, and $W_{123} := U_2 \cap U_3 \cap U_4 \cap U_5$. Every codeword of $\C_6'$ containing $234$ or $345$ equals $23456$, so $W_1 \cap W_2 \subseteq W_{123}$ and $W_3 \cap W_2 \subseteq W_{123}$. Every codeword containing $1$ contains $3$ or $4$ (so $U_1 \subseteq U_3 \cup U_4$), and no codeword contains $125$ (so $U_1 \cap W_{123} = \emptyset$).
+
+Pick $p_1$ with codeword $1236$, $p_3$ with codeword $145$, and $p_c$ with codeword $23456$. Then $p_1 \in U_1 \cap W_1$ ($p_1 \notin U_4$), $p_3 \in U_1 \cap W_3$ ($p_3 \notin U_3$), and $p_c \in W_{123}$. The segment $\overline{p_1 p_3} \subseteq U_1 \subseteq U_3 \cup U_4$ is covered by the two open sets $U_3$ and $U_4$, with $p_1 \in U_3$ and $p_3 \in U_4$. By connectedness of $[0,1]$, there exists $t_0 \in (0,1)$ such that $p_2 := (1-t_0)p_1 + t_0 p_3 \in U_1 \cap U_3 \cap U_4 = U_1 \cap W_2$. Since $p_2 \in U_1$, we have $p_2 \notin W_{123}$, contradicting Lemma~\ref{lem:triple-line}.
+\end{proof}
+
+\begin{theorem}[$\C_6'$ is not closed convex]\label{thm:not-closed}
+The code $\C_6'$ admits no closed convex realization in $\R^d$ for any $d \ge 1$.
+\end{theorem}
+
+\begin{proof}
+Suppose $V_1,\dots,V_6 \subseteq \R^d$ is a closed convex realization of $\C_6'$. Pick witness points $p_1$ with codeword $1236$, $p_2$ with codeword $56$, and $p_3$ with codeword $145$. Define the continuous affine map
+\[
+  \Phi : \R^2 \longrightarrow \R^d, \qquad \Phi(u,v) := (1-u-v)p_2 + u p_1 + v p_3,
+\]
+and pull back each receptive field to $\widetilde{V}_i := \Phi^{-1}(V_i) \subseteq \R^2$. Each $\widetilde{V}_i$ is closed and convex in $\R^2$, and inherits all set-theoretic inclusions and disjointness relations of $\C_6'$. In particular, letting $\widetilde{K} := \widetilde{V}_2 \cap \widetilde{V}_5$, inspection of $\C_6'$ yields:
+\begin{enumerate}[label=(\alph*)]
+  \item $\widetilde{V}_6 \subseteq \widetilde{V}_2 \cup \widetilde{V}_5$, $\widetilde{V}_5 \subseteq \widetilde{V}_6 \cup \widetilde{V}_4$, and $\widetilde{V}_1 \subseteq \widetilde{V}_3 \cup \widetilde{V}_4$;
+  \item $\widetilde{K} = \widetilde{V}_2 \cap \widetilde{V}_3 \cap \widetilde{V}_4 \cap \widetilde{V}_5 \cap \widetilde{V}_6 = \widetilde{V}_4 \cap \widetilde{V}_6 = \widetilde{V}_2 \cap \widetilde{V}_3 \cap \widetilde{V}_4 = \widetilde{V}_3 \cap \widetilde{V}_4 \cap \widetilde{V}_5$;
+  \item $\widetilde{V}_1 \cap \widetilde{K} = \emptyset$.
+\end{enumerate}
+
+We locate four key points in $\R^2$ using only connectedness of $[0,1]$ for two closed sets:
+\begin{itemize}[leftmargin=1.8em]
+  \item On the segment from $(0,0) \in \widetilde{V}_5 \cap \widetilde{V}_6$ to $(1,0) \in \widetilde{V}_2 \cap \widetilde{V}_6$, convexity gives the segment inside $\widetilde{V}_6 \subseteq \widetilde{V}_2 \cup \widetilde{V}_5$. Connectedness yields $b \in (0,1)$ with $(b,0) \in \widetilde{V}_2 \cap \widetilde{V}_5 = \widetilde{K}$ (strictly interior since $p_2 \notin V_2$ and $p_1 \notin V_5$).
+  \item On the segment from $(0,0) \in \widetilde{V}_5 \cap \widetilde{V}_6$ to $(0,1) \in \widetilde{V}_4 \cap \widetilde{V}_5$ inside $\widetilde{V}_5 \subseteq \widetilde{V}_6 \cup \widetilde{V}_4$, connectedness yields $a \in (0,1)$ with $(0,a) \in \widetilde{V}_4 \cap \widetilde{V}_6 = \widetilde{K}$ (strictly interior since $p_2 \notin V_4$ and $p_3 \notin V_6$).
+  \item On the segment from $(1,0) \in \widetilde{V}_1 \cap \widetilde{V}_3$ to $(0,1) \in \widetilde{V}_1 \cap \widetilde{V}_4$ inside $\widetilde{V}_1 \subseteq \widetilde{V}_3 \cup \widetilde{V}_4$, connectedness yields $t_0 \in (0,1)$ with $m_0 := (1-t_0, t_0) \in \widetilde{V}_1 \cap \widetilde{V}_3 \cap \widetilde{V}_4$ (strictly interior since $p_1 \notin V_4$ and $p_3 \notin V_3$).
+\end{itemize}
+Now set
+\[
+  o := \left(\frac{b(1-a)}{1-ab},\; \frac{a(1-b)}{1-ab}\right) \in \R^2.
+\]
+Notice that $1 - ab > 0$, and $o$ is simultaneously a convex combination of $(0,a), (1,0) \in \widetilde{V}_2$ and of $(b,0), (0,1) \in \widetilde{V}_5$:
+\[
+  o = \frac{1-b}{1-ab}(0,a) + \frac{b(1-a)}{1-ab}(1,0) \in \widetilde{V}_2, \qquad
+  o = \frac{1-a}{1-ab}(b,0) + \frac{a(1-b)}{1-ab}(0,1) \in \widetilde{V}_5.
+\]
+Hence $o \in \widetilde{V}_2 \cap \widetilde{V}_5 = \widetilde{K}$. The edge vectors $(b,0)-(0,a) = (b,-a)$ and $o-(0,a) = \frac{1-a}{1-ab}(b,-ab)$ of the triangle $\conv\{(0,a),(b,0),o\} \subseteq \widetilde{K}$ have determinant
+\[
+  \det\begin{pmatrix} b & \frac{b(1-a)}{1-ab} \\ -a & \frac{-ab(1-a)}{1-ab} \end{pmatrix}
+  = \frac{ab(1-a)(1-b)}{1-ab} > 0.
+\]
+Consequently, the barycenter $p_c := \frac{1}{3}((0,a) + (b,0) + o)$ lies in the interior $\intr(\widetilde{K})$ in $\R^2$ (see Figure~\ref{fig:geometry}(b)).
+
+Finally, define the four open convex sets in $\R^2$:
+\[
+  W_1 := \intr(\widetilde{V}_2 \cap \widetilde{V}_3), \quad
+  W_2 := \intr(\widetilde{V}_3 \cap \widetilde{V}_4), \quad
+  W_3 := \intr(\widetilde{V}_4 \cap \widetilde{V}_5), \quad
+  W_{123} := \intr(\widetilde{K}).
+\]
+By~(b) and $\intr(A \cap B) = \intr(A) \cap \intr(B)$, we have $W_{123} \subseteq W_1 \cap W_2 \cap W_3$ and $W_1 \cap W_2 = W_3 \cap W_2 = W_{123}$. Since $m_0 \in \widetilde{V}_1$, property~(c) gives $m_0 \notin \widetilde{K}$. Because $\widetilde{K}$ is closed, there exists $\lambda \in (0,1)$ sufficiently small that $p_2' := (1-\lambda)m_0 + \lambda p_c \notin \widetilde{K}$, and hence $p_2' \notin W_{123}$. On the other hand, for any convex set $C \subseteq \R^2$, if $x \in C$ and $y \in \intr(C)$ then $(1-\lambda)x + \lambda y \in \intr(C)$. Applying this to
+\[
+  p_1' := (1-\lambda)(1,0) + \lambda p_c \in W_1, \quad
+  p_2' := (1-\lambda)m_0 + \lambda p_c \in W_2, \quad
+  p_3' := (1-\lambda)(0,1) + \lambda p_c \in W_3,
+\]
+and observing that $p_2' = (1-t_0)p_1' + t_0 p_3'$, we obtain a direct contradiction with Lemma~\ref{lem:triple-line}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Parts~(i)--(iv) follow directly from Propositions~\ref{prop:compact} and~\ref{prop:locally-good} and Theorems~\ref{thm:not-open} and~\ref{thm:not-closed}.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+To eliminate any possibility of overlooked edge cases in either the combinatorial link checks or the Euclidean geometry arguments, we formalized Theorem~\ref{thm:main} completely in Lean~4.33.1 with Mathlib (file \texttt{NeuralCodes/Conjecture313\_n6.lean}, $1{,}296$ lines, using $0$-indexed \texttt{Fin 6} for $\{1,\dots,6\}$). The complete formalization, Lake configuration, and LaTeX source are publicly archived at \url{https://github.com/liuweid95-hash/neural-codes-six-neurons}. The file compiles with \texttt{0 errors}, \texttt{0 warnings}, and \texttt{0 sorry}, and \texttt{\#print axioms six\_neuron\_double\_breakthrough} confirms that the entire proof depends solely on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations in \texttt{Conjecture313\_n6.lean}.}
+\label{tab:lean}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4 Declaration & Verification Method \\
+\midrule
+Theorem~\ref{thm:main}(i) & \texttt{C6\_dup\_ssubset\_C6\_prime}, \texttt{deltaOf\_C6\_prime\_eq} & Kernel \texttt{decide} \\
+Proposition~\ref{prop:compact} & \texttt{C6\_dup\_isCompactConvex}, \texttt{C6\_dup\_isClosedConvex} & Explicit polygons in $B \subset \R^2$ \\
+Proposition~\ref{prop:locally-good} & \texttt{C6\_prime\_locallyGood}, \texttt{verifyCollapse\_sound} & All $31$ links via \texttt{decide} \\
+Lemma~\ref{lem:triple-line} & \texttt{open\_convex\_triple\_line\_impossible} & General normed space $E$ \\
+Theorem~\ref{thm:not-open} & \texttt{C6\_prime\_not\_open\_convex} & Connectedness + Lemma~\ref{lem:triple-line} \\
+Theorem~\ref{thm:not-closed} & \texttt{C6\_prime\_not\_closed\_convex} & Pullback $\Phi$ + $2\times 2$ Jacobian \\
+Theorem~\ref{thm:main} & \texttt{six\_neuron\_double\_breakthrough} & Combined main theorem \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As noted in Section~2, the Lean~4 formalization directly certifies elementary collapsibility of all $31$ missing nonempty links in $\Delta(\C_6') \setminus \C_6'$ without invoking the maximal-intersection reduction of~\cite{Curto2017}; the bridge from elementary collapsibility to contractibility of geometric realizations is Whitehead's classical theorem~\cite{Whitehead1939}. The companion $7$-neuron fiber-product disproof of Conjecture~\ref{conj:313} (\texttt{Conjecture313.lean}, $833$ lines) is similarly verified with zero \texttt{sorry} and only standard axioms.
+
+\section{Concluding Remarks and Open Problems}
+
+Theorem~\ref{thm:main} narrows the gap between known positive and negative regimes for locally good neural codes and non-monotonicity of closed convexity to the single case $n = 5$ (and the codeword-size boundary). We conclude with three natural open problems.
+
+\begin{openproblem}[The five-neuron boundary for locally good codes]
+Every locally good code on at most $4$ neurons is open convex~\cite{Curto2017}, while Theorem~\ref{thm:main} resolves $n \ge 6$ in the negative. By the classification of~\cite{Goldrup2020}, the sole remaining case is $n = 5$, specifically codes whose simplicial complex equals $\Delta(\C_4)$. Does every locally good code on $5$ neurons with simplicial complex $\Delta(\C_4)$ admit either an open convex or a closed convex realization?
+\end{openproblem}
+
+\begin{openproblem}[Non-monotonicity with codeword size at most $4$]
+The pair $(\C_{6,\mathrm{dup}}, \C_6')$ resolves the neuron-count question of~\cite[Remark~3.4]{Gambacini2022} down to $n = 6$, while retaining a single maximal codeword of size~$5$ ($23456$). Does there exist a closed convex code $\C$ and a non-maximal codeword $w \in \Delta(\C) \setminus \C$ such that $\C \cup \{w\}$ is not closed convex and every codeword of $\C$ has size at most~$4$?
+\end{openproblem}
+
+\begin{openproblem}[Sharpness of $n = 6$ for non-monotonicity of closed convexity]
+Is $n = 6$ minimal for non-monotonicity of closed convexity, or does there exist a $5$-neuron closed convex code $\C$ and $w \in \Delta(\C) \setminus \C$ such that $\C \cup \{w\}$ is not closed convex? Note that adding $25$ directly to $\C_4$ on $n = 5$ neurons does not trigger the mechanism of Theorem~\ref{thm:not-closed}, because $V_2 \cap V_5 = V_{2345} \cup V_{25}$ need not force $V_{2345}$ to be full-dimensional.
+\end{openproblem}
+
+\section*{Acknowledgments and Formalization Note}
+
+AI assistants (Gemini / Antigravity) were used for exploratory combinatorial search and Lean~4 formalization engineering. All combinatorial, geometric, and logical claims in Theorem~\ref{thm:main} were independently machine-verified from first principles by the Lean~4 kernel (\texttt{0 sorry}, standard axioms only), and the author takes full responsibility for the mathematical content of this paper.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

@@ -32,6 +32,7 @@
 \address{Independent Researcher}
 \email{liuweid95@gmail.com}
 \urladdr{https://github.com/liuweid95-hash/neural-codes-six-neurons}
+\thanks{Permanent archival DOI: \url{https://doi.org/10.5281/zenodo.24598230}.}
 
 \subjclass[2020]{52A37, 05E45, 92C20, 68V20}
 \keywords{Neural codes, convex realizations, closed convexity, non-monotonicity, locally good codes, simplicial complexes, Lean 4 formal verification}
@@ -379,7 +380,7 @@ Parts~(i)--(iv) follow directly from Propositions~\ref{prop:compact} and~\ref{pr
 
 \section{Formal Verification in Lean 4}\label{sec:lean}
 
-To eliminate any possibility of overlooked edge cases in either the combinatorial link checks or the Euclidean geometry arguments, we formalized Theorem~\ref{thm:main} completely in Lean~4.33.1 with Mathlib (file \texttt{NeuralCodes/Conjecture313\_n6.lean}, $1{,}296$ lines, using $0$-indexed \texttt{Fin 6} for $\{1,\dots,6\}$). The complete formalization, Lake configuration, and LaTeX source are publicly archived at \url{https://github.com/liuweid95-hash/neural-codes-six-neurons}. The file compiles with \texttt{0 errors}, \texttt{0 warnings}, and \texttt{0 sorry}, and \texttt{\#print axioms six\_neuron\_double\_breakthrough} confirms that the entire proof depends solely on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+To eliminate any possibility of overlooked edge cases in either the combinatorial link checks or the Euclidean geometry arguments, we formalized Theorem~\ref{thm:main} completely in Lean~4.33.1 with Mathlib (file \texttt{NeuralCodes/Conjecture313\_n6.lean}, $1{,}296$ lines, using $0$-indexed \texttt{Fin 6} for $\{1,\dots,6\}$). The complete formalization, Lake configuration, and preprint are publicly archived at \url{https://github.com/liuweid95-hash/neural-codes-six-neurons} and permanently archived on Zenodo at \url{https://doi.org/10.5281/zenodo.24598230}. The file compiles with \texttt{0 errors}, \texttt{0 warnings}, and \texttt{0 sorry}, and \texttt{\#print axioms six\_neuron\_double\_breakthrough} confirms that the entire proof depends solely on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 \begin{table}[ht]
 \centering

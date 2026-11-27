@@ -1,6 +1,9 @@
 # Non-Monotonicity of Closed Convexity and Locally Good Non-Convex Neural Codes on Six Neurons
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24598230.svg)](https://doi.org/10.5281/zenodo.24598230)
+
 **Author:** Weida Liu (`liuweid95@gmail.com`)  
+**Permanent DOI:** [`10.5281/zenodo.24598230`](https://doi.org/10.5281/zenodo.24598230)  
 **Lean Version:** Lean 4.33.1 + Mathlib (`v4.33.1`)  
 **Verification Status:** `0 errors`, `0 warnings`, `0 sorry`, standard axioms only (`[propext, Classical.choice, Quot.sound]`)
 
@@ -92,8 +95,10 @@ Both `NeuralCodes/Conjecture313_n6.lean` and `NeuralCodes/Conjecture313.lean` en
   author       = {Weida Liu},
   title        = {Non-Monotonicity of Closed Convexity and Locally Good Non-Convex Neural Codes on Six Neurons},
   year         = {2026},
-  howpublished = {\url{https://github.com/liuweid95-hash/neural-codes-six-neurons}},
-  note         = {Lean 4 formal verification and preprint}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24598230},
+  url          = {https://doi.org/10.5281/zenodo.24598230},
+  note         = {Lean 4 formal verification and preprint, GitHub: https://github.com/liuweid95-hash/neural-codes-six-neurons}
 }
 ```
 

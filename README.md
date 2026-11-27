@@ -13,7 +13,7 @@ Gambacini, Jeffs, Macdonald, and Shiu (*Vietnam J. Math.* 50 (2022), 359–373, 
 1. **Conjecture 3.13:** Every locally good neural code on at most $7$ neurons is either open convex or closed convex.
 2. **Remark 3.4:** Can non-monotonicity of closed convexity occur on fewer than $8$ neurons?
 
-This repository contains the paper and complete Lean 4 formal verification resolving **both questions simultaneously on $n = 6$ neurons** via a single minimal pair $\mathcal{C}_{6,\mathrm{dup}} \subsetneq \mathcal{C}_6'$ of $12$ and $13$ codewords ($4$ maximal codewords, identical simplicial complex $\Delta$):
+This repository contains the paper and complete Lean 4 formal verification resolving **both questions simultaneously on $n = 6$ neurons** via a single explicit pair $\mathcal{C}_{6,\mathrm{dup}} \subsetneq \mathcal{C}_6'$ of $12$ and $13$ codewords ($4$ maximal codewords, identical simplicial complex $\Delta$):
 
 $$\mathcal{C}_{6,\mathrm{dup}} = \{\mathbf{23456},\ \mathbf{1236},\ \mathbf{134},\ \mathbf{145},\ 13,\ 14,\ 236,\ 34,\ 45,\ 3,\ 4,\ \emptyset\}, \qquad \mathcal{C}_6' = \mathcal{C}_{6,\mathrm{dup}} \cup \{56\}.$$
 

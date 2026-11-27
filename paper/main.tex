@@ -31,6 +31,7 @@
 \author{Weida Liu}
 \address{Independent Researcher}
 \email{liuweid95@gmail.com}
+\urladdr{https://github.com/liuweid95-hash/neural-codes-six-neurons}
 
 \subjclass[2020]{52A37, 05E45, 92C20, 68V20}
 \keywords{Neural codes, convex realizations, closed convexity, non-monotonicity, locally good codes, simplicial complexes, Lean 4 formal verification}
@@ -40,7 +41,7 @@
 \begin{abstract}
 Gambacini, Jeffs, Macdonald, and Shiu (2022) proved that closed convexity of neural codes is not monotone under adding non-maximal codewords, and exhibited an $8$-neuron, $21$-codeword locally good neural code that is neither open convex nor closed convex. They conjectured (Conjecture~3.13) that every locally good neural code on at most $7$ neurons is either open convex or closed convex, and asked (Remark~3.4) whether non-monotonicity of closed convexity can occur on fewer than $8$ neurons.
 
-We resolve both questions on $n = 6$ neurons via a single minimal pair $\C_{6,\mathrm{dup}} \subsetneq \C_6'$ of $12$ and $13$ codewords with identical simplicial complex $\Delta(\C_{6,\mathrm{dup}}) = \Delta(\C_6')$:
+We resolve both questions on $n = 6$ neurons via a single explicit pair $\C_{6,\mathrm{dup}} \subsetneq \C_6'$ of $12$ and $13$ codewords with identical simplicial complex $\Delta(\C_{6,\mathrm{dup}}) = \Delta(\C_6')$:
 \[
 \C_{6,\mathrm{dup}} = \{\mathbf{23456},\ \mathbf{1236},\ \mathbf{134},\ \mathbf{145},\ 13,\ 14,\ 236,\ 34,\ 45,\ 3,\ 4,\ \emptyset\}, \qquad
 \C_6' = \C_{6,\mathrm{dup}} \cup \{56\}.
@@ -54,7 +55,7 @@ Specifically, we prove that: (i)~$\C_{6,\mathrm{dup}}$ admits an explicit compac
 
 A \emph{neural code} on $n$ neurons is a collection $\C \subseteq 2^{[n]}$ of subsets (called \emph{codewords}) of $[n] = \{1,\dots,n\}$, modeling the co-firing patterns of receptive fields such as hippocampal place cells~\cite{Curto2017}. A code $\C$ is \emph{open convex} (respectively, \emph{closed convex}, \emph{compact convex}) if there exist $d \ge 1$ and open (respectively, closed, compact) convex sets $U_1,\dots,U_n \subseteq \R^d$ whose intersection pattern realizes $\C$.
 
-A fundamental question in the theory of convex neural codes is to characterize when a code is open or closed convex in purely combinatorial or topological terms~\cite{Curto2017,Lienkaemper2017,Cruz2019,Chan2023,Jeffs2024,Matusevich2023}. Every open or closed convex code must be \emph{locally good} (free of local obstructions): for every nonempty missing face $\sigma \in \Delta(\C) \setminus \C$ of its simplicial complex $\Delta(\C)$, the link $\Lk_\sigma(\Delta(\C))$ must be contractible~\cite{Curto2017,Cruz2019}. While local goodness is sufficient for open convexity on $n \le 4$ neurons~\cite{Curto2017}, Lienkaemper, Shiu, and Woodstock~\cite{Lienkaemper2017} exhibited a $5$-neuron locally good code $\C_4$ that is not open convex (yet is closed convex), and Goldrup and Phillipson~\cite{Goldrup2020} classified $5$-neuron codes, exhibiting locally good codes that are open convex but not closed convex.
+A fundamental question in the theory of convex neural codes is to characterize when a code is open or closed convex in purely combinatorial or topological terms~\cite{Curto2017,Lienkaemper2017,Cruz2019,Chan2023,Jeffs2024,Matusevich2023}. Every open or closed convex code must be \emph{locally good} (free of local obstructions): for every nonempty missing face $\sigma \in \Delta(\C) \setminus \C$ of its simplicial complex $\Delta(\C)$, the link $\Lk_\sigma(\Delta(\C))$ must be contractible~\cite{Curto2017,Cruz2019}. While local goodness is sufficient for open convexity on $n \le 4$ neurons~\cite{Curto2017}, Lienkaemper, Shiu, and Woodstock~\cite{Lienkaemper2017} exhibited a $5$-neuron locally good code $\C_4$ that is not open convex (yet is closed convex), and Goldrup and Phillipson~\cite{Goldrup2020} classified nearly all $5$-neuron locally good codes (all except those with simplicial complex $\Delta(\C_4)$), exhibiting locally good codes that are open convex but not closed convex.
 
 Building on these results, Gambacini, Jeffs, Macdonald, and Shiu~\cite{Gambacini2022} established two landmark phenomena at $n = 8$ neurons:
 \begin{enumerate}[label=(\arabic*)]
@@ -93,7 +94,7 @@ Conjecture~\ref{conj:313} \textup{(\cite[Conjecture~3.13]{Gambacini2022})} is fa
 The proof of Theorem~\ref{thm:main} is remarkably short and completely self-contained. The code $\C_{6,\mathrm{dup}}$ is obtained from the $5$-neuron non-open-convex code $\C_4$ of~\cite{Lienkaemper2017} by duplicating neuron~$2$ as neuron~$6$. Adding the single non-maximal codeword $56 \subset 23456$ leaves the simplicial complex unchanged and preserves local goodness, while forcing a non-degenerate $2$-dimensional triangle inside the pullback of $V_{23456}$ under an affine map $\Phi : \R^2 \to \R^d$. Shifting a line segment slightly into the interior of this triangle then triggers the exact same open-convex triple-line obstruction (Lemma~\ref{lem:triple-line}, cf.~\cite[Lemma~3.2]{Lienkaemper2017}) that precludes open convexity.
 
 \begin{remark}
-We also independently obtained a $7$-neuron, $14$-codeword counterexample to Conjecture~\ref{conj:313} via fiber-product alignment of $\C_4$~\cite{Lienkaemper2017} and $\C_6$~\cite{Goldrup2020}, namely
+We also independently obtained a $7$-neuron, $14$-codeword counterexample to Conjecture~\ref{conj:313} via fiber-product alignment of relabeled copies of $\C_4$~\cite{Lienkaemper2017} and $\C_6$~\cite{Goldrup2020}, namely
 $\C_7 = \{\mathbf{23456}, \mathbf{1237}, \mathbf{1247}, \mathbf{1456}, \mathbf{1457}, 127, 145, 147, 456, 23, 24, 2, 4, \emptyset\}$.
 Because Theorem~\ref{thm:main} strictly strengthens this result to $n = 6$ while simultaneously establishing non-monotonicity of closed convexity, we focus on $\C_6'$ here; both proofs are formally verified in Lean~4 (Section~\ref{sec:lean}).
 \end{remark}
@@ -103,7 +104,7 @@ Because Theorem~\ref{thm:main} strictly strengthens this result to $n = 6$ while
 We follow the definitions and conventions of~\cite[Definitions~2.1--2.15 and Remark~2.5]{Gambacini2022}.
 
 \begin{definition}[Neural codes and convex realizations]
-A \emph{neural code} on $n$ neurons is a set $\C \subseteq 2^{[n]}$ containing the empty codeword $\emptyset$. Given a family $\mathcal{U} = (U_1,\dots,U_n)$ of subsets of $\R^d$ (fixing the stimulus space $X = \R^d$ per~\cite[Remark~2.5]{Gambacini2022}), the \emph{codeword} at $x \in \R^d$ is
+A \emph{neural code} on $n$ neurons is a set $\C \subseteq 2^{[n]}$; following the standard convention~\cite{Gambacini2022,Chan2023,Jeffs2024}, we assume $\emptyset \in \C$. Given a family $\mathcal{U} = (U_1,\dots,U_n)$ of subsets of $\R^d$ (fixing the stimulus space $X = \R^d$ per~\cite[Remark~2.5]{Gambacini2022}), the \emph{codeword} at $x \in \R^d$ is
 \[
   \mathrm{cw}_{\mathcal{U}}(x) := \{i \in [n] \mid x \in U_i\},
 \]
@@ -147,7 +148,7 @@ Each $U_i$ is a closed subset of the compact box $B$ and an intersection of clos
 \begin{itemize}[leftmargin=1.8em]
   \item When $y = 0$, the sign of $x$ yields $1236 \cap \{2,3,6\} = 236$ for $x < 0$, $23456$ at $(0,0)$, and $45$ for $x > 0$.
   \item When $y \in [1,2]$ (so $(x,y) \in U_1$), partitioning $x$ at $-2y < -y < y < 2y$ yields the five codewords $1236, 13, 134, 14, 145$. Since $2y \le 4 < 5$, all five regions intersect $B$.
-  \item When $y \in (0,1) \cup (2,3]$ (so $(x,y) \notin U_1$), the same partition yields $236, 3, 34, 4, 45$; at $y = \tfrac{1}{2}$, $2y = 1 < 5$, so all five regions occur.
+  \item When $y \in (0,1) \cup (2,3]$ (so $(x,y) \notin U_1$), the same partition yields a subset of $\{236, 3, 34, 4, 45\}$ (for $y \in (2.5,3]$ we have $-2y < -5$ and $2y > 5$, leaving only $3, 34, 4$, whereas at $y = \tfrac{1}{2}$ we have $2y = 1 < 5$ so all five regions arise).
 \end{itemize}
 Explicit witness points for all $12$ codewords are: $(0,0)$ for $23456$; $(-3,\tfrac{3}{2}), (0,\tfrac{3}{2}), (3,\tfrac{3}{2}), (-2,\tfrac{3}{2}), (2,\tfrac{3}{2})$ for $1236, 134, 145, 13, 14$; $(-1,0), (0,\tfrac{1}{2}), (1,0), (-\tfrac{3}{4},\tfrac{1}{2}), (\tfrac{3}{4},\tfrac{1}{2})$ for $236, 34, 45, 3, 4$; and $(0,-1)$ for $\emptyset$. No other codewords arise, so $\C(\mathcal{U}) = \C_{6,\mathrm{dup}}$.
 \end{proof}
@@ -236,7 +237,7 @@ Explicit witness points for all $12$ codewords are: $(0,0)$ for $23456$; $(-3,\t
     \node[font=\small] at (0.5,-0.46) {(b) Pullback triangle $\conv\{(0,a),(b,0),o\} \subseteq \widetilde{K}$};
   \end{scope}
 \end{tikzpicture}
-\caption{Geometric constructions for Theorem~\ref{thm:main}. Left: compact convex realization of $\C_{6,\mathrm{dup}}$ in $\R^2$. Right: the $2$-dimensional affine pullback $\Phi : \R^2 \to \R^d$ forcing $\intr(\widetilde{K}) \neq \emptyset$ and the shifted segment $p_1'p_2'p_3'$ contradicting Lemma~\ref{lem:triple-line}.}
+\caption{Geometric constructions for Theorem~\ref{thm:main}. Left: compact convex realization of $\C_{6,\mathrm{dup}}$ in $\R^2$. Right: the $2$-dimensional affine pullback $\Phi : \R^2 \to \R^d$ forcing $\intr(\widetilde{K}) \neq \emptyset$ and the shifted segment $\overline{p_1'p_3'}$ (containing $p_2'$) contradicting Lemma~\ref{lem:triple-line}.}
 \label{fig:geometry}
 \end{figure}
 
@@ -289,7 +290,7 @@ Assume for contradiction that $p_2 \notin W_{123}$. Define $\gamma(s) := (1-s)p_
 
 Because $W_2$ is open at $q$, choose $\delta > 0$ small enough that
 \[
-  \delta < \min\!\left(\frac{(1-s^*)\min(t_0,1-t_0)}{2},\; \frac{\min(t_0,1-t_0)}{2}\right)
+  \delta < \frac{(1-s^*)\min(t_0,1-t_0)}{2}
 \]
 and both $l := q - \delta(p_3 - p_1)$ and $r := q + \delta(p_3 - p_1)$ lie in $W_2$. We claim $l \in W_1$ and $r \in W_3$:
 \begin{itemize}[leftmargin=1.8em]
@@ -363,7 +364,7 @@ Finally, define the four open convex sets in $\R^2$:
   W_3 := \intr(\widetilde{V}_4 \cap \widetilde{V}_5), \quad
   W_{123} := \intr(\widetilde{K}).
 \]
-By~(b) and $\intr(A \cap B) = \intr(A) \cap \intr(B)$, we have $W_{123} \subseteq W_1 \cap W_2 \cap W_3$ and $W_1 \cap W_2 = W_3 \cap W_2 = W_{123}$. Since $m_0 \in \widetilde{V}_1$, property~(c) gives $m_0 \notin \widetilde{K}$. Because $\widetilde{K}$ is closed, there exists $\lambda \in (0,1)$ sufficiently small that $p_2' := (1-\lambda)m_0 + \lambda p_c \notin \widetilde{K}$, and hence $p_2' \notin W_{123}$. On the other hand, for any convex set $C \subseteq \R^2$, if $x \in C$ and $y \in \intr(C)$ then $(1-\lambda)x + \lambda y \in \intr(C)$. Applying this to
+By~(b) and $\intr(A \cap B) = \intr(A) \cap \intr(B)$, we have $W_{123} \subseteq W_1 \cap W_2 \cap W_3$ and $W_1 \cap W_2 = W_3 \cap W_2 = W_{123}$. Since $m_0 \in \widetilde{V}_1$, property~(c) gives $m_0 \notin \widetilde{K}$. Because $\widetilde{K}$ is closed, there exists $\lambda \in (0,1)$ sufficiently small that $p_2' := (1-\lambda)m_0 + \lambda p_c \notin \widetilde{K}$, and hence $p_2' \notin W_{123}$. On the other hand, for any convex set $C \subseteq \R^2$, if $x \in C$ and $y \in \intr(C)$ then $(1-\lambda)x + \lambda y \in \intr(C)$ (since $(1-\lambda)x + \lambda B(y,\varepsilon) \subseteq C$ whenever $B(y,\varepsilon) \subseteq C$). Applying this to
 \[
   p_1' := (1-\lambda)(1,0) + \lambda p_c \in W_1, \quad
   p_2' := (1-\lambda)m_0 + \lambda p_c \in W_2, \quad
@@ -407,7 +408,7 @@ As noted in Section~2, the Lean~4 formalization directly certifies elementary co
 Theorem~\ref{thm:main} narrows the gap between known positive and negative regimes for locally good neural codes and non-monotonicity of closed convexity to the single case $n = 5$ (and the codeword-size boundary). We conclude with three natural open problems.
 
 \begin{openproblem}[The five-neuron boundary for locally good codes]
-Every locally good code on at most $4$ neurons is open convex~\cite{Curto2017}, while Theorem~\ref{thm:main} resolves $n \ge 6$ in the negative. By the classification of~\cite{Goldrup2020}, the sole remaining case is $n = 5$, specifically codes whose simplicial complex equals $\Delta(\C_4)$. Does every locally good code on $5$ neurons with simplicial complex $\Delta(\C_4)$ admit either an open convex or a closed convex realization?
+Every locally good code on at most $4$ neurons is open convex~\cite{Curto2017}, while Theorem~\ref{thm:main} resolves $n \ge 6$ in the negative. By~\cite{Goldrup2020} (see also~\cite[Section~3.4]{Gambacini2022}), the sole remaining case is $n = 5$, specifically codes whose simplicial complex equals $\Delta(\C_4)$. Since~\cite[Theorem~3.8]{Matusevich2023} characterizes open convexity for $n \le 5$ via wheel frames, does every non-open-convex locally good code on $5$ neurons with simplicial complex $\Delta(\C_4)$ admit a closed convex realization?
 \end{openproblem}
 
 \begin{openproblem}[Non-monotonicity with codeword size at most $4$]
@@ -415,7 +416,7 @@ The pair $(\C_{6,\mathrm{dup}}, \C_6')$ resolves the neuron-count question of~\c
 \end{openproblem}
 
 \begin{openproblem}[Sharpness of $n = 6$ for non-monotonicity of closed convexity]
-Is $n = 6$ minimal for non-monotonicity of closed convexity, or does there exist a $5$-neuron closed convex code $\C$ and $w \in \Delta(\C) \setminus \C$ such that $\C \cup \{w\}$ is not closed convex? Note that adding $25$ directly to $\C_4$ on $n = 5$ neurons does not trigger the mechanism of Theorem~\ref{thm:not-closed}, because $V_2 \cap V_5 = V_{2345} \cup V_{25}$ need not force $V_{2345}$ to be full-dimensional.
+For $n \le 4$, every locally good code is max-intersection-complete (any nonempty intersection of maximal faces in a simplicial complex on at most $4$ vertices has a non-contractible link), hence closed convex~\cite{Cruz2019}, and adding non-maximal codewords preserves max-intersection-completeness; thus closed convexity is monotone on $n \le 4$ neurons. Is $n = 6$ sharp for non-monotonicity of closed convexity, or does there exist a $5$-neuron closed convex code $\C$ and $w \in \Delta(\C) \setminus \C$ such that $\C \cup \{w\}$ is not closed convex? Note that adding $25$ directly to $\C_4$ on $n = 5$ neurons does not trigger the mechanism of Theorem~\ref{thm:not-closed}, because $V_2 \cap V_5 = V_{2345} \cup V_{25}$ need not force $V_{2345}$ to be full-dimensional.
 \end{openproblem}
 
 \section*{Acknowledgments and Formalization Note}

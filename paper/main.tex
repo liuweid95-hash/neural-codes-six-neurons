@@ -33,7 +33,7 @@
 \address{Independent Researcher}
 \email{liuweid95@gmail.com}
 \urladdr{https://github.com/liuweid95-hash/neural-codes-six-neurons}
-\thanks{Permanent archival DOI: \url{https://doi.org/10.5281/zenodo.24598230}.}
+\thanks{Permanent archival DOI: \url{https://doi.org/10.5281/zenodo.24598229}.}
 
 \subjclass[2020]{52A37, 05E45, 92C20, 68V20}
 \keywords{Neural codes, convex realizations, closed convexity, non-monotonicity, locally good codes, simplicial complexes, Lean 4 formal verification}
@@ -389,7 +389,7 @@ Theorem~\ref{thm:main}(i)--(iv) follow from Propositions~\ref{prop:compact} and~
 
 \section{Formal Verification in Lean 4}\label{sec:lean}
 
-To eliminate any possibility of overlooked edge cases in either the combinatorial link checks or the Euclidean geometry arguments, we formalized Theorem~\ref{thm:main} completely in Lean~4.33.1 with Mathlib (file \texttt{NeuralCodes/Conjecture313\_n5.lean}, $1{,}262$ lines, using $0$-indexed \texttt{Fin 5} for $\{1,\dots,5\}$). The complete formalization, Lake configuration, and preprint are publicly archived at \url{https://github.com/liuweid95-hash/neural-codes-six-neurons} and permanently archived on Zenodo at \url{https://doi.org/10.5281/zenodo.24598230}. The file compiles with \texttt{0 errors}, \texttt{0 warnings}, and \texttt{0 sorry}, and \texttt{\#print axioms five\_neuron\_sharp\_breakthrough} confirms that the entire proof depends solely on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean} summarizes the correspondence between paper results and Lean~4 declarations.
+To eliminate any possibility of overlooked edge cases in either the combinatorial link checks or the Euclidean geometry arguments, we formalized Theorem~\ref{thm:main} completely in Lean~4.33.1 with Mathlib (file \texttt{NeuralCodes/Conjecture313\_n5.lean}, $1{,}262$ lines, using $0$-indexed \texttt{Fin 5} for $\{1,\dots,5\}$). The complete formalization, Lake configuration, and preprint are publicly archived at \url{https://github.com/liuweid95-hash/neural-codes-six-neurons} and permanently archived on Zenodo at \url{https://doi.org/10.5281/zenodo.24598229}. The file compiles with \texttt{0 errors}, \texttt{0 warnings}, and \texttt{0 sorry}, and \texttt{\#print axioms five\_neuron\_sharp\_breakthrough} confirms that the entire proof depends solely on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean} summarizes the correspondence between paper results and Lean~4 declarations.
 
 \begin{table}[ht]
 \centering

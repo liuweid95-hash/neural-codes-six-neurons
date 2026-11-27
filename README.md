@@ -1,4 +1,4 @@
-# Non-Monotonicity of Closed Convexity and Locally Good Non-Convex Neural Codes on Six Neurons
+# Non-Monotonicity of Closed Convexity and Locally Good Non-Convex Neural Codes (Sharp Threshold $n = 5$)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24598230.svg)](https://doi.org/10.5281/zenodo.24598230)
 
@@ -9,7 +9,21 @@
 
 ---
 
-## Overview
+## Latest Update — Sharp 5-Neuron Boundary (`NeuralCodes/Conjecture313_n5.lean`, 1,262 lines)
+
+We have sharpened our 6-neuron result all the way to the **exact minimal threshold $n = 5$** (with maximum codeword size $4$), simultaneously resolving **Conjecture 3.13**, **Remark 3.4 (both neuron count and codeword size $\le 4$)**, and the sole remaining $5$-neuron simplicial complex $\Delta(\mathcal{C}_4)$ of Goldrup–Phillipson (2020):
+
+$$\mathcal{C}_4 = \{\mathbf{2345},\ \mathbf{123},\ \mathbf{134},\ \mathbf{145},\ 13,\ 14,\ 23,\ 34,\ 45,\ 3,\ 4,\ \emptyset\}, \qquad \mathcal{C}_5' = \mathcal{C}_4 \cup \{25\}.$$
+
+Formally verified in [`NeuralCodes/Conjecture313_n5.lean`](NeuralCodes/Conjecture313_n5.lean) (`five_neuron_sharp_breakthrough`, `0 errors`, `0 warnings`, `0 sorry`, axioms `[propext, Classical.choice, Quot.sound]`):
+1. $\mathcal{C}_4 \subsetneq \mathcal{C}_5'$, $\Delta(\mathcal{C}_4) = \Delta(\mathcal{C}_5')$, and every codeword of $\mathcal{C}_5'$ has size at most $4$.
+2. $\mathcal{C}_4$ admits an explicit **compact** (hence closed) convex realization in $B = [-5,5]\times[0,3] \subset \mathbb{R}^2$.
+3. $\mathcal{C}_5'$ is **locally good** (all $11$ missing nonempty links are elementary collapsible).
+4. $\mathcal{C}_5'$ admits **neither** an open convex **nor** a closed convex realization in $\mathbb{R}^d$ for any $d \ge 1$.
+
+---
+
+## Original 6-Neuron Overview (`NeuralCodes/Conjecture313_n6.lean`)
 
 Gambacini, Jeffs, Macdonald, and Shiu (*Vietnam J. Math.* 50 (2022), 359–373, `arXiv:1912.00963`) proved that closed convexity of neural codes is not monotone under adding non-maximal codewords on $n = 8$ neurons, and constructed an $8$-neuron, $21$-codeword locally good neural code that is neither open convex nor closed convex. They posed two open questions:
 

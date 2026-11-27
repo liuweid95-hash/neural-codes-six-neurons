@@ -1,0 +1,59 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{9}
+
+\bibitem{Chan2023}
+Patrick Chan, Katherine Johnston, Joseph Lent, Alexander Ruys~de Perez, and
+  Anne Shiu, \emph{Nondegenerate neural codes and obstructions to
+  closed-convexity}, SIAM Journal on Discrete Mathematics \textbf{37} (2023),
+  no.~1, 114--145, \href{https://arxiv.org/abs/2011.04565}{arXiv:2011.04565}.
+
+\bibitem{Cruz2019}
+Joshua Cruz, Chad Giusti, Vladimir Itskov, and Bill Kronholm, \emph{On open and
+  closed convex codes}, Discrete \& Computational Geometry \textbf{61} (2019),
+  no.~2, 247--270, \href{https://arxiv.org/abs/1609.03502}{arXiv:1609.03502}.
+
+\bibitem{Curto2017}
+Carina Curto, Elizabeth Gross, Jack Jeffries, Katherine Morrison, Mohamed Omar,
+  Zvi Rosen, Anne Shiu, and Nora Youngs, \emph{What makes a neural code
+  convex?}, SIAM Journal on Applied Algebra and Geometry \textbf{1} (2017),
+  no.~1, 222--238, \href{https://arxiv.org/abs/1508.00150}{arXiv:1508.00150}.
+
+\bibitem{Gambacini2022}
+Brianna Gambacini, R.~Amzi Jeffs, Sam Macdonald, and Anne Shiu,
+  \emph{Non-monotonicity of closed convexity in neural codes}, Vietnam Journal
+  of Mathematics \textbf{50} (2022), no.~2, 359--373,
+  \href{https://arxiv.org/abs/1912.00963}{arXiv:1912.00963}.
+
+\bibitem{Goldrup2020}
+Sarah~Ayman Goldrup and Kaitlyn Phillipson, \emph{Classification of open and
+  closed convex codes on five neurons}, Advances in Applied Mathematics
+  \textbf{112} (2020), 101948,
+  \href{https://arxiv.org/abs/1909.09004}{arXiv:1909.09004}.
+
+\bibitem{Jeffs2024}
+R.~Amzi Jeffs, \emph{Open, closed, and non-degenerate embedding dimensions of
+  neural codes}, Discrete \& Computational Geometry \textbf{71} (2024), no.~2,
+  764--786, \href{https://arxiv.org/abs/2111.01010}{arXiv:2111.01010}.
+
+\bibitem{Lienkaemper2017}
+Caitlin Lienkaemper, Anne Shiu, and Zev Woodstock, \emph{Obstructions to
+  convexity in neural codes}, Advances in Applied Mathematics \textbf{85}
+  (2017), 31--59, \href{https://arxiv.org/abs/1509.03328}{arXiv:1509.03328}.
+
+\bibitem{Matusevich2023}
+Laura~Felicia Matusevich, Alexander Ruys~de Perez, and Anne Shiu, \emph{Wheels:
+  A new criterion for non-convexity of neural codes}, Advances in Applied
+  Mathematics \textbf{150} (2023), 102567,
+  \href{https://arxiv.org/abs/2108.04995}{arXiv:2108.04995}.
+
+\bibitem{Whitehead1939}
+J.~H.~C. Whitehead, \emph{Simplicial spaces, nuclei and $m$-groups},
+  Proceedings of the London Mathematical Society (2) \textbf{45} (1939),
+  243--327.
+
+\end{thebibliography}
